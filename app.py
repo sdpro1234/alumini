@@ -26,9 +26,7 @@ login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 login_manager.login_message = 'Please log in to access this page.'
 
-# -----------------------------
-# Symbols, Pictures & Words
-# -----------------------------
+
 symbols = ["▲", "▼", "●", "○", "■", "□", "◆", "★", "✚", "⬟"]
 pictures = ["🐶", "🐱", "🐄", "🐦", "🦁", "🐸", "🐧", "🐘", "🦒", "🐬"]
 words = ["Dog", "Cat", "Cow", "Bird", "Lion", "Frog", "Penguin", "Elephant", "Giraffe", "Dolphin"]
@@ -38,26 +36,19 @@ activities_list = ["Pattern Recognition", "Picture-Word", "Sequence Recall", "Da
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-# -----------------------------
-# Database initialization function
-# -----------------------------
+
 def init_db():
     """Initialize the database and create tables if they don't exist"""
     with app.app_context():
         db.create_all()
         print("Database initialized successfully!")
 
-# -----------------------------
-# Generate unique question ID
-# -----------------------------
 def generate_question_id(question_data):
     """Generate unique hash for each question"""
     question_str = str(question_data)
     return hashlib.md5(question_str.encode()).hexdigest()
 
-# -----------------------------
-# Create all possible unique questions
-# -----------------------------
+
 def create_all_unique_questions():
     """Create every possible unique question"""
     all_questions = []
@@ -159,9 +150,7 @@ def create_all_unique_questions():
     
     return unique_questions
 
-# -----------------------------
-# Initialize new user with questions
-# -----------------------------
+
 def initialize_user_questions(user):
     """Initialize a new user with all unique questions"""
     all_questions = create_all_unique_questions()
@@ -169,9 +158,6 @@ def initialize_user_questions(user):
     user.set_used_questions([])
     db.session.commit()
 
-# -----------------------------
-# Get unique questions for session (NO REPETITION)
-# -----------------------------
 def get_session_questions(user, num_questions=20):
     """Get unique questions that haven't been used before"""
     
@@ -200,9 +186,7 @@ def get_session_questions(user, num_questions=20):
     
     return selected
 
-# -----------------------------
-# AI Suggestion Engine
-# -----------------------------
+
 def get_ai_suggestions(user_id):
     suggestions = []
     activities = Activity.query.filter_by(user_id=user_id).all()
@@ -255,9 +239,6 @@ def get_ai_suggestions(user_id):
     
     return suggestions[:3]
 
-# -----------------------------
-# Predict weak activity
-# -----------------------------
 def predict_weak_activity(user_id):
     activities = Activity.query.filter_by(user_id=user_id).all()
     performances = []
@@ -321,9 +302,7 @@ def generate_performance_chart(user_id):
     
     return plot_url
 
-# -----------------------------
-# Generate progress chart
-# -----------------------------
+
 def generate_progress_chart(user_id):
     sessions = Session.query.filter_by(user_id=user_id).order_by(Session.date).all()
     
@@ -351,9 +330,7 @@ def generate_progress_chart(user_id):
     
     return plot_url
 
-# -----------------------------
-# Check and award badges
-# -----------------------------
+
 def check_and_award_badges(user_id):
     user = User.query.get(user_id)
     activities = Activity.query.filter_by(user_id=user_id).all()
@@ -434,9 +411,7 @@ def check_and_award_badges(user_id):
     db.session.commit()
     return badges_earned
 
-# -----------------------------
-# Routes
-# -----------------------------
+
 @app.route('/')
 def index():
     if current_user.is_authenticated:
@@ -774,13 +749,12 @@ def reset_questions():
     flash('Questions have been reset! You can now see all questions again.', 'success')
     return redirect(url_for('profile'))
 
-# -----------------------------
-# Run the application
-# -----------------------------
+
 if __name__ == '__main__':
     # Initialize the database before running the app
     with app.app_context():
         db.create_all()
         print("Database tables created successfully!")
     
+
     app.run(debug=True)
