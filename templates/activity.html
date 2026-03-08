@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- Activity Page Specific Styles --- */
+    .activity-container {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .game-card {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Header Section */
+    .game-header {
+        padding: 1.5rem 2rem;
+        background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        color: white;
+        position: relative;
+    }
+
+    .game-header::after {
+        content: '';
+        position: absolute;
+        bottom: -20px;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: white;
+        border-radius: 50% 50% 0 0;
+    }
+
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .question-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        backdrop-filter: blur(5px);
+    }
+
+    /* Progress Bar */
+    .progress-container {
+        position: relative;
+        height: 8px;
+        background: rgba(0,0,0,0.05);
+        margin-top: 1.5rem;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    #visualTimer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        background: #00b894;
+        border-radius: 4px;
+        transition: width 1s linear;
+    }
+
+    /* Hint Box */
+    .hint-box {
+        background: #fffdf0;
+        border: 1px solid #ffeaa7;
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        margin: 2rem 2rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #f39c12;
+        font-weight: 600;
+    }
+
+    .hint-box i {
+        font-size: 1.2rem;
+    }
+
+    /* Question Display Area */
+    .question-area {
+        padding: 2rem;
+        text-align: center;
+        min-height: 250px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .question-text {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2d3436;
+        margin-bottom: 2rem;
+    }
+
+    /* Symbol Tiles */
+    .sequence-row {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .symbol-tile {
+        width: 100px;
+        height: 100px;
+        background: #f8f9fa;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        border: 2px solid transparent;
+        transition: transform 0.3s;
+    }
+    
+    .symbol-tile:hover {
+        transform: scale(1.05);
+    }
+
+    .symbol-tile.unknown {
+        border: 2px dashed #b2bec3;
+        background: #fff;
+        color: #b2bec3;
+        position: relative;
+    }
+    
+    .symbol-tile.unknown::after {
+        content: '?';
+        font-size: 3rem;
+        font-weight: 800;
+    }
+
+    /* Picture Word Specific */
+    .picture-display {
+        font-size: 8rem;
+        animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes bounceIn {
+        0% { transform: scale(0.5); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Answer Options */
+    .options-grid {
+        padding: 0 2rem 2rem;
+    }
+
+    .option-btn {
+        width: 100%;
+        padding: 1.2rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        border-radius: 16px;
+        background: white;
+        border: 2px solid #e9ecef;
+        color: #2d3436;
+        margin-bottom: 15px;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .option-btn:hover {
+        border-color: #6c5ce7;
+        background: rgba(108, 92, 231, 0.05);
+        color: #6c5ce7;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(108, 92, 231, 0.15);
+    }
+
+    /* Encouragement Text */
+    .encourage-text {
+        font-size: 0.9rem;
+        color: #b2bec3;
+        margin-top: 1rem;
+        font-style: italic;
+    }
+
+</style>
+
+<div class="activity-container">
+    <div class="game-card">
+        <!-- Header -->
+        <div class="game-header">
+            <div class="header-top">
+                <h4 class="mb-0">
+                    <i class="fas fa-gamepad me-2"></i> 
+                    {{ question.type }}
+                </h4>
+                <span class="question-badge">
+                    Level {{ current_q }} / {{ total_q }}
+                </span>
+            </div>
+            <!-- Visual Timer & Progress -->
+            <div class="progress-container">
+                <div id="visualTimer"></div>
+            </div>
+        </div>
+
+        <!-- Hint Section -->
+        {% if hint %}
+        <div class="hint-box">
+            <i class="fas fa-lightbulb"></i>
+            <span>Hint: {{ hint }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Main Question Area -->
+        <div class="question-area">
+            <p class="question-text">{{ question.question_text }}</p>
+            
+            {% if question.type == "Pattern Recognition" %}
+                <div class="sequence-row">
+                    <div class="symbol-tile">{{ question.sequence[0] }}</div>
+                    <div class="symbol-tile">{{ question.sequence[1] }}</div>
+                    <div class="symbol-tile unknown"></div>
+                </div>
+            
+            {% elif question.type == "Picture-Word" %}
+                <div class="picture-display">
+                    {{ question.picture }}
+                </div>
+            
+            {% elif question.type == "Sequence Recall" %}
+                <div class="sequence-row">
+                    {% for symbol in question.sequence %}
+                        <div class="symbol-tile" style="width: 70px; height: 70px; font-size: 2rem;">
+                            {{ symbol }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <div class="encourage-text">Take your time and choose the best answer.</div>
+        </div>
+
+        <!-- Answer Options -->
+        <form method="POST" action="" id="answerForm">
+            <input type="hidden" name="time_taken" id="timeTaken" value="0">
+            
+            <div class="options-grid">
+                <div class="row">
+                    {% for option in question.options %}
+                        <div class="col-md-6 col-12">
+                            <button type="submit" name="answer" value="{{ option }}" class="btn option-btn">
+                                {{ option }}
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 1. Track time logic (Preserved from original)
+    let startTime = Date.now();
+    
+    document.getElementById('answerForm').addEventListener('submit', function() {
+        let timeSpent = Math.floor((Date.now() - startTime) / 1000);
+        document.getElementById('timeTaken').value = timeSpent;
+    });
+
+    // 2. Visual Timer Animation (UI enhancement)
+    // You can set a max time (e.g., 60 seconds) for the visual width
+    const maxTime = 60; 
+    const timerBar = document.getElementById('visualTimer');
+    
+    setInterval(() => {
+        let elapsed = (Date.now() - startTime) / 1000;
+        let percentage = 100 - (elapsed / maxTime * 100);
+        
+        // Stop at 0% width
+        if (percentage > 0) {
+            timerBar.style.width = percentage + '%';
+        } else {
+            timerBar.style.width = '0%';
+        }
+    }, 1000);
+
+</script>
+{% endblock %}

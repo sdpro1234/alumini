@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Internal CSS for this page -->
+<style>
+    body {
+        background-color: #f4f7f6;
+    }
+
+    .login-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-card {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+        max-width: 420px;
+        width: 100%;
+        position: relative;
+    }
+
+    /* Accent Bar at top */
+    .login-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(90deg, #74b9ff, #0984e3); /* Blue gradient for Login */
+    }
+
+    .card-header {
+        background: transparent;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 2rem 2rem 1.5rem;
+        text-align: center;
+    }
+
+    .card-header h4 {
+        color: #2d3436;
+        font-weight: 800;
+        font-family: 'Nunito', sans-serif;
+    }
+
+    .icon-circle {
+        width: 70px;
+        height: 70px;
+        background: rgba(9, 132, 227, 0.1); /* Light Blue bg */
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: #0984e3;
+        font-size: 1.8rem;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Form Input Styling */
+    .form-group-modern {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .input-icon {
+        position: absolute;
+        top: 50%;
+        left: 16px;
+        transform: translateY(-50%);
+        color: #b2bec3;
+        font-size: 1.1rem;
+        z-index: 10;
+        transition: color 0.3s;
+    }
+
+    .form-control-modern {
+        height: 55px;
+        width: 100%;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding-left: 50px; /* Space for icon */
+        padding-right: 20px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+    .form-control-modern:focus {
+        border-color: #0984e3;
+        box-shadow: 0 0 0 4px rgba(9, 132, 227, 0.1);
+        background-color: #fff;
+        outline: none;
+    }
+
+    .form-control-modern:focus + .input-icon {
+        color: #0984e3;
+    }
+
+    .form-label {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #636e72;
+        margin-bottom: 0.5rem;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Error States */
+    .form-control-modern.is-invalid {
+        border-color: #ff7675;
+        background-color: #fff5f5;
+    }
+    
+    .invalid-feedback {
+        font-size: 0.85rem;
+        color: #d63031;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Password Toggle */
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 16px;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #b2bec3;
+        cursor: pointer;
+        z-index: 10;
+    }
+    
+    .password-toggle:hover { color: #0984e3; }
+
+    /* Submit Button */
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(9, 132, 227, 0.3);
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(9, 132, 227, 0.4);
+    }
+
+    .footer-text {
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #636e72;
+    }
+
+    .footer-text a {
+        color: #0984e3;
+        font-weight: 700;
+        text-decoration: none;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="card-header">
+            <div class="icon-circle">
+                <i class="fas fa-sign-in-alt"></i>
+            </div>
+            <h4>Welcome Back</h4>
+            <p class="text-muted small mb-0">Login to continue your progress</p>
+        </div>
+        
+        <div class="card-body">
+            <form method="POST" action="">
+                {{ form.hidden_tag() }}
+                
+                <!-- Username Field -->
+                <div class="form-group-modern">
+                    <label class="form-label">{{ form.username.label.text }}</label>
+                    {{ form.username(class="form-control-modern" + (" is-invalid" if form.username.errors else ""), placeholder="Enter your username") }}
+                    <i class="fas fa-user input-icon"></i>
+                    {% for error in form.username.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Password Field -->
+                <div class="form-group-modern">
+                    <label class="form-label">{{ form.password.label.text }}</label>
+                    {{ form.password(class="form-control-modern password-input" + (" is-invalid" if form.password.errors else ""), placeholder="Enter your password", type="password") }}
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    {% for error in form.password.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="d-grid mt-4">
+                    {{ form.submit(class="btn btn-login") }}
+                </div>
+            </form>
+            
+            <div class="footer-text">
+                Don't have an account? 
+                <a href="{{ url_for('register') }}">Register here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toggle Password Visibility
+    function togglePassword(button) {
+        const container = button.closest('.form-group-modern');
+        const input = container.querySelector('input');
+        const icon = button.querySelector('i');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+{% endblock %}

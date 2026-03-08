@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- Landing Page Specific Styles --- */
+    .landing-container {
+        position: relative;
+        overflow: hidden;
+        padding: 2rem 0;
+    }
+
+    /* Decorative Background Shapes */
+    .bg-shape {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.5;
+        z-index: 0;
+    }
+    .shape-1 { width: 400px; height: 400px; background: rgba(108, 92, 231, 0.15); top: -100px; right: -100px; }
+    .shape-2 { width: 300px; height: 300px; background: rgba(0, 184, 148, 0.15); bottom: 50px; left: -50px; }
+
+    /* Hero Section */
+    .hero-section {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .brand-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        border-radius: 30px; /* Squircle */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 2rem;
+        box-shadow: 0 15px 35px rgba(108, 92, 231, 0.3);
+        color: white;
+        font-size: 3.5rem;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #2d3436;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+    }
+
+    .hero-title span {
+        color: var(--primary-color);
+    }
+
+    .hero-subtitle {
+        font-size: 1.2rem;
+        color: #636e72;
+        max-width: 600px;
+        margin: 0 auto 2.5rem;
+    }
+
+    /* Stats Ribbon */
+    .stats-ribbon {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 4rem;
+    }
+
+    .stat-pill {
+        background: white;
+        padding: 1rem 2rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: transform 0.3s;
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    .stat-pill:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        font-size: 1.5rem;
+    }
+
+    .stat-text h4 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        margin: 0;
+        color: #2d3436;
+    }
+    .stat-text p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: #b2bec3;
+        font-weight: 600;
+    }
+
+    /* CTA Buttons */
+    .cta-group {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 4rem;
+    }
+
+    .btn-cta-primary {
+        background: var(--primary-color);
+        color: white;
+        padding: 14px 35px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: none;
+        box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3);
+        transition: all 0.3s;
+    }
+
+    .btn-cta-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(108, 92, 231, 0.4);
+        background: #5a4ad1;
+        color: white;
+    }
+
+    .btn-cta-secondary {
+        background: white;
+        color: var(--primary-color);
+        padding: 14px 35px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: 2px solid var(--primary-color);
+        transition: all 0.3s;
+    }
+    
+    .btn-cta-secondary:hover {
+        background: rgba(108, 92, 231, 0.05);
+        color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    /* Activity Preview Cards */
+    .activities-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    .activity-preview-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: default;
+        border: 2px solid transparent;
+    }
+
+    .activity-preview-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        border-color: rgba(108, 92, 231, 0.2);
+    }
+
+    .preview-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+        transition: transform 0.3s;
+    }
+
+    .activity-preview-card:hover .preview-icon {
+        transform: scale(1.2);
+    }
+
+    .preview-title {
+        font-weight: 700;
+        color: #2d3436;
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-title { font-size: 2.2rem; }
+        .brand-icon { width: 80px; height: 80px; font-size: 2.5rem; }
+        .stat-pill { padding: 0.8rem 1.2rem; }
+    }
+</style>
+
+<div class="landing-container">
+    <!-- Decorative Shapes -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="brand-icon">
+                <i class="fas fa-brain"></i>
+            </div>
+            <h1 class="hero-title">
+                ASD <span>Memory</span> Booster
+            </h1>
+            <p class="hero-subtitle">
+                A fun, safe, and engaging environment designed to improve memory and cognitive skills through interactive play.
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="cta-group">
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('register') }}" class="btn btn-cta-primary">
+                        <i class="fas fa-rocket me-2"></i> Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-cta-secondary">
+                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('activities') }}" class="btn btn-cta-primary">
+                        <i class="fas fa-gamepad me-2"></i> Play Now
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Stats Ribbon -->
+            <div class="stats-ribbon">
+                <div class="stat-pill">
+                    <span class="stat-icon">🎮</span>
+                    <div class="stat-text">
+                        <h4>4</h4>
+                        <p>Activities</p>
+                    </div>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-icon">🏆</span>
+                    <div class="stat-text">
+                        <h4>100+</h4>
+                        <p>Questions</p>
+                    </div>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-icon">📊</span>
+                    <div class="stat-text">
+                        <h4>AI</h4>
+                        <p>Smart Learning</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Preview Grid -->
+        <div class="activities-grid">
+            <div class="activity-preview-card">
+                <span class="preview-icon">▲ ▼ ●</span>
+                <p class="preview-title">Pattern Recognition</p>
+            </div>
+            <div class="activity-preview-card">
+                <span class="preview-icon">🐶 🐱 🐦</span>
+                <p class="preview-title">Picture-Word</p>
+            </div>
+            <div class="activity-preview-card">
+                <span class="preview-icon">1️⃣ 2️⃣ 3️⃣</span>
+                <p class="preview-title">Sequence Recall</p>
+            </div>
+            <div class="activity-preview-card">
+                <span class="preview-icon">🌅 🌙</span>
+                <p class="preview-title">Daily Routines</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

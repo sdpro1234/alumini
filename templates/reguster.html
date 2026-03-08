@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #f4f7f6; /* Soft background */
+    }
+
+    .register-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .register-card {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+        max-width: 450px;
+        width: 100%;
+        position: relative;
+    }
+
+    /* Accent Bar at top */
+    .register-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+    }
+
+    .card-header {
+        background: transparent;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 2rem 2rem 1.5rem;
+        text-align: center;
+    }
+
+    .card-header h4 {
+        color: #2d3436;
+        font-weight: 800;
+        font-family: 'Nunito', sans-serif;
+    }
+
+    .card-header .icon-circle {
+        width: 70px;
+        height: 70px;
+        background: rgba(108, 92, 231, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        color: #6c5ce7;
+        font-size: 1.8rem;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    /* Form Input Styling */
+    .form-group-modern {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .input-icon {
+        position: absolute;
+        top: 50%;
+        left: 16px;
+        transform: translateY(-50%);
+        color: #b2bec3;
+        font-size: 1.1rem;
+        z-index: 10;
+        transition: color 0.3s;
+    }
+
+    .form-control-modern {
+        height: 55px;
+        width: 100%;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding-left: 50px; /* Space for icon */
+        padding-right: 20px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #f8f9fa;
+    }
+
+    .form-control-modern:focus {
+        border-color: #6c5ce7;
+        box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
+        background-color: #fff;
+        outline: none;
+    }
+
+    .form-control-modern:focus + .input-icon {
+        color: #6c5ce7;
+    }
+
+    .form-label {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #636e72;
+        margin-bottom: 0.5rem;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Error States */
+    .form-control-modern.is-invalid {
+        border-color: #ff7675;
+        background-color: #fff5f5;
+    }
+    
+    .invalid-feedback {
+        font-size: 0.85rem;
+        color: #d63031;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Password Toggle Button */
+    .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 16px;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #b2bec3;
+        cursor: pointer;
+        z-index: 10;
+    }
+    
+    .password-toggle:hover {
+        color: #6c5ce7;
+    }
+
+    /* Submit Button */
+    .btn-register {
+        width: 100%;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(108, 92, 231, 0.4);
+    }
+
+    .btn-register:active {
+        transform: translateY(0);
+    }
+
+    .footer-text {
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #636e72;
+    }
+
+    .footer-text a {
+        color: #6c5ce7;
+        font-weight: 700;
+        text-decoration: none;
+    }
+</style>
+
+<div class="register-container">
+    <div class="register-card">
+        <div class="card-header">
+            <div class="icon-circle">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h4>Create Account</h4>
+            <p class="text-muted small mb-0">Join the Memory Booster community!</p>
+        </div>
+        
+        <div class="card-body">
+            <form method="POST" action="">
+                {{ form.hidden_tag() }}
+                
+                <!-- Username Field -->
+                <div class="form-group-modern">
+                    <label class="form-label">{{ form.username.label.text }}</label>
+                    {{ form.username(class="form-control-modern" + (" is-invalid" if form.username.errors else ""), placeholder="Choose a username") }}
+                    <i class="fas fa-user input-icon"></i>
+                    {% for error in form.username.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Email Field -->
+                <div class="form-group-modern">
+                    <label class="form-label">{{ form.email.label.text }}</label>
+                    {{ form.email(class="form-control-modern" + (" is-invalid" if form.email.errors else ""), placeholder="example@email.com") }}
+                    <i class="fas fa-envelope input-icon"></i>
+                    {% for error in form.email.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Password Field -->
+                <div class="form-group-modern">
+                    <label class="form-label">{{ form.password.label.text }}</label>
+                    {{ form.password(class="form-control-modern password-input" + (" is-invalid" if form.password.errors else ""), placeholder="Create a password", type="password") }}
+                    <i class="fas fa-lock input-icon"></i>
+                    <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    {% for error in form.password.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Confirm Password Field -->
+                <div class="form-group-modern">
+                    <label class="form-label">{{ form.confirm_password.label.text }}</label>
+                    {{ form.confirm_password(class="form-control-modern" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Repeat your password", type="password") }}
+                    <i class="fas fa-shield-alt input-icon"></i>
+                    {% for error in form.confirm_password.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="d-grid mt-4">
+                    {{ form.submit(class="btn btn-register") }}
+                </div>
+            </form>
+            
+            <div class="footer-text">
+                Already have an account? 
+                <a href="{{ url_for('login') }}">Login here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple Password Visibility Toggle
+    function togglePassword(button) {
+        // Find the associated input field (previous sibling of the button)
+        // Note: The input is wrapped by the Jinja variable, so we traverse up to the container
+        const container = button.closest('.form-group-modern');
+        const input = container.querySelector('input');
+        const icon = button.querySelector('i');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+{% endblock %}

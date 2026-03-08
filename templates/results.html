@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- Result Page Layout --- */
+    .result-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    /* --- Victory Header --- */
+    .victory-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        animation: fadeInDown 0.8s ease-out;
+    }
+
+    .trophy-icon-wrapper {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 10px 30px rgba(253, 203, 110, 0.4);
+        font-size: 3rem;
+        color: white;
+        position: relative;
+    }
+    
+    /* Pulse animation for trophy */
+    .trophy-icon-wrapper::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 2px solid #fdcb6e;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .victory-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #2d3436;
+        margin-bottom: 0.5rem;
+    }
+
+    .victory-subtitle {
+        color: #636e72;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    /* --- Score Metrics --- */
+    .metrics-row {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .score-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        text-align: center;
+        flex: 1;
+        min-width: 140px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+        border: 1px solid #f0f0f0;
+    }
+
+    .score-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .score-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 1.5rem;
+    }
+
+    .score-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #2d3436;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .score-label {
+        font-size: 0.85rem;
+        color: #b2bec3;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    /* Contextual Colors for Score Cards */
+    .bg-score-primary { background: rgba(108, 92, 231, 0.1); color: #6c5ce7; }
+    .bg-score-success { background: rgba(0, 184, 148, 0.1); color: #00b894; }
+    .bg-score-warning { background: rgba(253, 203, 110, 0.1); color: #f39c12; }
+
+    /* --- Badges Section --- */
+    .unlock-card {
+        background: linear-gradient(135deg, #fff 0%, #ffecd2 100%);
+        border: 2px solid #ffeaa7;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .unlock-card::before {
+        content: 'NEW';
+        position: absolute;
+        top: 15px;
+        right: -30px;
+        background: #e17055;
+        color: white;
+        padding: 5px 30px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        transform: rotate(45deg);
+    }
+
+    .badge-row {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .badge-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .badge-icon-large {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+        animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+        from { transform: translateY(0); }
+        to { transform: translateY(-5px); }
+    }
+
+    /* --- AI Insights --- */
+    .insight-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+        border: none;
+    }
+
+    .insight-header {
+        background: rgba(108, 92, 231, 0.05);
+        border-bottom: 1px solid #f0f0f0;
+        padding: 1rem 1.5rem;
+        border-radius: 20px 20px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: #6c5ce7;
+    }
+
+    .insight-body {
+        padding: 1.5rem;
+    }
+
+    .suggestion-item {
+        background: #f8f9fa;
+        border-left: 4px solid #6c5ce7;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 0 8px 8px 0;
+    }
+    
+    .suggestion-item:last-child { margin-bottom: 0; }
+
+    /* --- Action Buttons --- */
+    .action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .btn-action {
+        padding: 1.2rem;
+        font-weight: 700;
+        border-radius: 16px;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.2s;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-play-again {
+        background: var(--primary-color);
+        color: white;
+        box-shadow: 0 8px 20px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-dashboard {
+        background: #f1f2f6;
+        color: #2d3436;
+        border: 2px solid #e9ecef;
+    }
+
+    @media (max-width: 600px) {
+        .action-grid { grid-template-columns: 1fr; }
+        .victory-title { font-size: 2rem; }
+    }
+
+</style>
+
+<div class="result-container">
+    <!-- Header -->
+    <div class="victory-header">
+        <div class="trophy-icon-wrapper">
+            <i class="fas fa-trophy"></i>
+        </div>
+        <h1 class="victory-title">Session Complete!</h1>
+        <p class="victory-subtitle">Great effort! Here is your performance summary.</p>
+    </div>
+
+    <!-- Scores -->
+    <div class="metrics-row">
+        <div class="score-card">
+            <div class="score-icon bg-score-primary">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="score-value">{{ score }}/{{ total }}</div>
+            <div class="score-label">Score</div>
+        </div>
+        <div class="score-card">
+            <div class="score-icon bg-score-success">
+                <i class="fas fa-chart-pie"></i>
+            </div>
+            <div class="score-value">{{ "%.0f"|format(accuracy) }}%</div>
+            <div class="score-label">Accuracy</div>
+        </div>
+        <div class="score-card">
+            <div class="score-icon bg-score-warning">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="score-value" style="font-size: 1.5rem;">
+                {% if accuracy >= 80 %} Excellent!
+                {% elif accuracy >= 60 %} Good Job!
+                {% elif accuracy >= 40 %} Keep Trying!
+                {% else %} Practice More!
+                {% endif %}
+            </div>
+            <div class="score-label">Rating</div>
+        </div>
+    </div>
+
+    <!-- New Badges Section -->
+    {% if new_badges %}
+    <div class="unlock-card">
+        <h4 class="mb-4 text-warning"><i class="fas fa-gift me-2"></i> Rewards Unlocked!</h4>
+        <div class="badge-row">
+            {% for badge in new_badges %}
+                <div class="badge-item">
+                    <div class="badge-icon-large">🏆</div>
+                    <strong class="text-dark">{{ badge }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- AI Suggestions -->
+    {% if suggestions %}
+    <div class="insight-card">
+        <div class="insight-header">
+            <i class="fas fa-robot"></i> AI Learning Insights
+        </div>
+        <div class="insight-body">
+            {% for suggestion in suggestions %}
+                <div class="suggestion-item">
+                    {{ suggestion }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="action-grid">
+        <a href="{{ url_for('activities') }}" class="btn btn-action btn-play-again">
+            <i class="fas fa-redo-alt"></i> Play Again
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-action btn-dashboard">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Fire confetti immediately
+        var duration = 3 * 1000;
+        var end = Date.now() + duration;
+
+        (function frame() {
+            // launch a few confetti from the left edge
+            confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#6c5ce7', '#00b894'] });
+            // and launch a few from the right edge
+            confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#6c5ce7', '#00b894'] });
+
+            // keep going until we are out of time
+            if (Date.now() < end) {
+                requestAnimationFrame(frame);
+            }
+        }());
+    });
+</script>
+{% endblock %}

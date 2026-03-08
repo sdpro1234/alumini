@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- Activity Setup Layout --- */
+    .setup-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .setup-card {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+        padding: 2.5rem;
+        border: none;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #636e72;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title i { color: var(--primary-color); }
+
+    /* --- Activity Selection Cards --- */
+    .activity-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .activity-choice {
+        position: relative;
+        cursor: pointer;
+    }
+
+    .activity-choice input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .choice-content {
+        background: #f8f9fa;
+        border: 2px solid transparent;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .activity-choice input[type="radio"]:checked + .choice-content {
+        background: rgba(108, 92, 231, 0.05);
+        border-color: var(--primary-color);
+        transform: scale(1.02);
+        box-shadow: 0 8px 20px rgba(108, 92, 231, 0.15);
+    }
+
+    .choice-icon {
+        width: 60px;
+        height: 60px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+    }
+
+    .activity-choice:hover .choice-icon {
+        transform: rotate(-10deg) scale(1.1);
+    }
+
+    .choice-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #2d3436;
+        margin-bottom: 0.5rem;
+    }
+
+    .choice-desc {
+        font-size: 0.85rem;
+        color: #b2bec3;
+        line-height: 1.4;
+    }
+
+    /* --- Quantity Pills --- */
+    .qty-selector {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .qty-option {
+        flex: 1;
+    }
+
+    .qty-option input[type="radio"] {
+        display: none;
+    }
+
+    .qty-label {
+        display: block;
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        font-weight: 700;
+        color: #636e72;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s;
+    }
+
+    .qty-option input[type="radio"]:checked + .qty-label {
+        background: var(--primary-color);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+    }
+
+    /* --- Start Button --- */
+    .btn-start {
+        width: 100%;
+        padding: 1.2rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-start:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 184, 148, 0.4);
+    }
+
+    /* --- Sidebar Stats --- */
+    .sidebar-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .stat-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f1f2f6;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .stat-icon-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-right: 1rem;
+    }
+
+    .stat-info h5 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin: 0;
+        color: #2d3436;
+    }
+
+    .stat-info p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #b2bec3;
+        font-weight: 600;
+    }
+
+    /* --- Guide List --- */
+    .guide-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .guide-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    .guide-item i {
+        margin-right: 10px;
+        margin-top: 3px;
+        color: var(--primary-color);
+    }
+
+    .guide-item strong { display: block; color: #2d3436; }
+    .guide-item span { color: #b2bec3; font-size: 0.85rem; }
+
+    @media (max-width: 768px) {
+        .activity-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="setup-container">
+    <div class="row g-4">
+        <!-- Left Column: Setup Form -->
+        <div class="col-lg-8">
+            <div class="card setup-card">
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+
+                    <!-- Step 1: Activity Selection -->
+                    <div class="section-title">
+                        <i class="fas fa-puzzle-piece"></i> Step 1: Choose Activity
+                    </div>
+
+                    <div class="activity-grid">
+                        {% for choice in form.activity_type.choices %}
+                            {% set val = choice[0] %}
+                            {% set label = choice[1] %}
+                            
+                            <!-- Mapping Icons/Descriptions manually for better UI -->
+                            {% set icon_map = {
+                                'Pattern Recognition': 'fas fa-shapes',
+                                'Picture-Word': 'fas fa-image',
+                                'Sequence Recall': 'fas fa-sort-numeric-up',
+                                'Daily Routine': 'fas fa-sun'
+                            } %}
+                            {% set desc_map = {
+                                'Pattern Recognition': 'Find the missing shapes',
+                                'Picture-Word': 'Match pictures with words',
+                                'Sequence Recall': 'Remember the order',
+                                'Daily Routine': 'Order daily tasks'
+                            } %}
+                            
+                            <div class="activity-choice">
+                                <input type="radio" 
+                                       name="{{ form.activity_type.name }}" 
+                                       id="activity_{{ val.replace(' ', '_') }}" 
+                                       value="{{ val }}"
+                                       {% if form.activity_type.data == val %}checked{% endif %}>
+                                <label class="choice-content" for="activity_{{ val.replace(' ', '_') }}">
+                                    <div class="choice-icon">
+                                        <i class="{{ icon_map.get(label, 'fas fa-gamepad') }}"></i>
+                                    </div>
+                                    <div class="choice-title">{{ label }}</div>
+                                    <div class="choice-desc">{{ desc_map.get(label, 'Test your skills') }}</div>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Step 2: Question Count -->
+                    <div class="section-title">
+                        <i class="fas fa-list-ol"></i> Step 2: How many questions?
+                    </div>
+
+                    <div class="qty-selector">
+                        {% for choice in form.num_questions.choices %}
+                            {% set val = choice[0] %}
+                            <div class="qty-option">
+                                <input type="radio" 
+                                       name="{{ form.num_questions.name }}" 
+                                       id="qty_{{ val }}" 
+                                       value="{{ val }}"
+                                       {% if form.num_questions.data == val %}checked{% endif %}>
+                                <label class="qty-label" for="qty_{{ val }}">
+                                    {{ val }} Questions
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Start Button -->
+                    {{ form.submit(class="btn btn-start") }}
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Info & Stats -->
+        <div class="col-lg-4">
+            <!-- Stats Widget -->
+            <div class="sidebar-card">
+                <div class="stat-row">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h5>{{ total_questions }}</h5>
+                            <p>Total Answered</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-row">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+                            <i class="fas fa-infinity"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h5>{{ available_questions }}</h5>
+                            <p>New Questions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guide Widget -->
+            <div class="sidebar-card">
+                <h5 class="mb-3 fw-bold text-dark"><i class="fas fa-info-circle text-primary me-2"></i>Quick Guide</h5>
+                <ul class="guide-list">
+                    <li class="guide-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>Patterns</strong>
+                            <span>Look for repeating shapes.</span>
+                        </div>
+                    </li>
+                    <li class="guide-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>Picture-Word</strong>
+                            <span>Identify the image shown.</span>
+                        </div>
+                    </li>
+                    <li class="guide-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>Sequences</strong>
+                            <span>Recall the order you see.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Internal CSS for Dashboard -->
+<style>
+    body {
+        background-color: #f4f7f6;
+    }
+
+    .dashboard-header {
+        padding: 2rem 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .header-title h2 {
+        font-weight: 800;
+        color: #2d3436;
+        margin: 0;
+        font-family: 'Nunito', sans-serif;
+    }
+
+    .header-title p {
+        color: #636e72;
+        margin: 0;
+    }
+
+    /* --- Card Styles --- */
+    .dash-card {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        border: none;
+        height: 100%;
+        transition: transform 0.3s ease;
+    }
+
+    .dash-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .card-header-modern {
+        background: transparent;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+        color: #2d3436;
+    }
+
+    .card-header-modern i {
+        margin-right: 10px;
+        color: #6c5ce7;
+    }
+
+    .card-body-modern {
+        padding: 1.5rem;
+    }
+
+    /* --- Metric Cards --- */
+    .metric-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.5rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        position: relative;
+        overflow: hidden;
+        border-left: 5px solid #6c5ce7; /* Default border */
+    }
+
+    .metric-card.bg-gradient {
+        color: #fff;
+        border: none;
+    }
+    
+    /* Specific Colors for Metrics */
+    .metric-card.mc-blue { border-color: #0984e3; }
+    .metric-card.mc-green { border-color: #00b894; }
+    .metric-card.mc-yellow { border-color: #fdcb6e; }
+    .metric-card.mc-purple { border-color: #6c5ce7; }
+
+    .metric-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #2d3436;
+        line-height: 1;
+    }
+
+    .metric-card.bg-gradient .metric-value {
+        color: #fff;
+    }
+
+    .metric-label {
+        font-size: 0.85rem;
+        color: #b2bec3;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* --- AI Insight Box --- */
+    .ai-insight-card {
+        background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+        color: #2d3436;
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+
+    .ai-icon-box {
+        background: rgba(255,255,255,0.4);
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        flex-shrink: 0;
+    }
+
+    .insight-text h5 {
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .insight-badge {
+        background: rgba(255,255,255,0.6);
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+
+    /* --- Tables --- */
+    .table-modern {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+
+    .table-modern thead th {
+        border: none;
+        background: transparent;
+        color: #b2bec3;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        padding: 0 1rem;
+    }
+
+    .table-modern tbody tr {
+        background: #f8f9fa;
+        transition: all 0.2s;
+    }
+    
+    .table-modern tbody tr:hover {
+        background: #f1f2f6;
+        transform: scale(1.01);
+    }
+
+    .table-modern tbody td {
+        border: none;
+        padding: 1rem;
+        vertical-align: middle;
+    }
+    
+    .table-modern tbody tr td:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+    }
+    
+    .table-modern tbody tr td:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+
+    /* --- Badges --- */
+    .achievement-badge {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+        transition: transform 0.2s;
+    }
+
+    .achievement-badge:hover {
+        transform: scale(1.05);
+        border-color: #ffeaa7;
+        background: #fffdf0;
+    }
+
+    .achievement-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .recommendation-card {
+        background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .recommendation-card h4 { color: white; font-weight: 800; }
+    .recommendation-card p { opacity: 0.9; }
+
+    .btn-action {
+        background: white;
+        color: #6c5ce7;
+        font-weight: 700;
+        padding: 10px 25px;
+        border-radius: 50px;
+        border: none;
+    }
+    
+    .btn-action:hover {
+        background: #f8f9fa;
+        color: #5a4ad1;
+    }
+
+</style>
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="header-title">
+            <h2><i class="fas fa-th-large text-primary me-2"></i> Dashboard</h2>
+            <p>Welcome back, {{ current_user.username }}!</p>
+        </div>
+    </div>
+
+    <!-- AI Insights Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="ai-insight-card">
+                <div class="ai-icon-box">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="insight-text w-100">
+                    <h5>AI Learning Coach</h5>
+                    {% if suggestions %}
+                        {% for suggestion in suggestions %}
+                            <div class="insight-badge">
+                                <i class="fas fa-lightbulb text-warning me-2"></i>
+                                {{ suggestion }}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="insight-badge">Keep practicing to unlock personalized tips!</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4 g-3">
+        <div class="col-6 col-md-3">
+            <div class="metric-card mc-blue">
+                <div class="metric-icon">📊</div>
+                <div class="metric-value">{{ total_sessions }}</div>
+                <div class="metric-label">Sessions</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card mc-green">
+                <div class="metric-icon">✅</div>
+                <div class="metric-value">{{ total_activities }}</div>
+                <div class="metric-label">Attempted</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card mc-yellow">
+                <div class="metric-icon">🎯</div>
+                <div class="metric-value">{{ "%.1f"|format(overall_accuracy) }}%</div>
+                <div class="metric-label">Accuracy</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="metric-card mc-purple">
+                <div class="metric-icon">📈</div>
+                <div class="metric-value">{{ "%.1f"|format(avg_session_score) }}</div>
+                <div class="metric-label">Avg Score</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4 g-4">
+        {% if performance_chart %}
+        <div class="col-md-6">
+            <div class="card dash-card">
+                <div class="card-header-modern">
+                    <i class="fas fa-chart-bar text-primary"></i> Performance by Activity
+                </div>
+                <div class="card-body-modern text-center">
+                    <img src="data:image/png;base64,{{ performance_chart }}" class="img-fluid" alt="Performance Chart">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if progress_chart %}
+        <div class="col-md-6">
+            <div class="card dash-card">
+                <div class="card-header-modern">
+                    <i class="fas fa-chart-line text-success"></i> Progress Over Time
+                </div>
+                <div class="card-body-modern text-center">
+                    <img src="data:image/png;base64,{{ progress_chart }}" class="img-fluid" alt="Progress Chart">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Breakdown & Badges -->
+    <div class="row mb-4 g-4">
+        <div class="col-md-6">
+            <div class="card dash-card">
+                <div class="card-header-modern">
+                    <i class="fas fa-tasks text-warning"></i> Activity Breakdown
+                </div>
+                <div class="card-body-modern">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Activity</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity, accuracy in activity_stats.items() %}
+                            <tr>
+                                <td class="font-weight-bold">{{ activity }}</td>
+                                <td>{{ "%.1f"|format(accuracy) }}%</td>
+                                <td>
+                                    {% if accuracy >= 70 %}
+                                        <span class="badge rounded-pill bg-success">Strong</span>
+                                    {% elif accuracy >= 50 %}
+                                        <span class="badge rounded-pill bg-warning text-dark">Developing</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill bg-danger">Needs Practice</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card dash-card mb-4">
+                <div class="card-header-modern">
+                    <i class="fas fa-medal text-info"></i> Achievements
+                </div>
+                <div class="card-body-modern">
+                    {% if badges %}
+                        <div class="row g-3">
+                            {% for badge in badges %}
+                            <div class="col-6">
+                                <div class="achievement-badge">
+                                    <span class="achievement-icon">🏅</span>
+                                    <strong>{{ badge.badge_name }}</strong>
+                                    <small class="d-block text-muted">{{ badge.description }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-lock fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-0">Complete activities to earn badges!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="recommendation-card">
+                <i class="fas fa-bullseye fa-2x mb-2"></i>
+                <h4>Focus Area</h4>
+                <p>We recommend practicing <strong>{{ weak_activity }}</strong> to improve your skills.</p>
+                <a href="{{ url_for('activities') }}" class="btn btn-action btn-sm">
+                    <i class="fas fa-play me-2"></i> Start Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent History -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card dash-card">
+                <div class="card-header-modern">
+                    <i class="fas fa-history text-secondary"></i> Recent Activities
+                </div>
+                <div class="card-body-modern">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Activity</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td>{{ activity.timestamp.strftime('%H:%M') }}</td>
+                                <td>{{ activity.activity_type }}</td>
+                                <td>
+                                    {% if activity.correct %}
+                                        <span class="badge rounded-pill bg-success">Correct ✓</span>
+                                    {% else %}
+                                        <span class="badge rounded-pill bg-danger">Incorrect ✗</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
